@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster - MCQ Quiz Website</title>
+    <style>
+        /* ============================================
+           GLOBAL STYLES & CSS VARIABLES
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Theme - Modern Purple & Blue */
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --light-bg: #f8fafc;
+            --dark-bg: #1e293b;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* ============================================
+           HEADER & NAVIGATION
+           ============================================ */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "🎯";
+            font-size: 32px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #fbbf24;
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* ============================================
+           MAIN CONTAINER
+           ============================================ */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* ============================================
+           HOME SECTION
+           ============================================ */
+        .home-section {
+            background: white;
+            border-radius: 15px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.6s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .home-section h1 {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .home-section p {
+            font-size: 20px;
+            color: var(--text-light);
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ============================================
+           QUIZ CATEGORIES
+           ============================================ */
+        .categories-section {
+            margin-bottom: 40px;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary-color);
+        }
+
+        .category-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .category-card h3 {
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .category-card p {
+            color: var(--text-light);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* ============================================
+           QUIZ CONTAINER
+           ============================================ */
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: slideIn 0.6s ease;
+        }
+
+        .quiz-container.active {
+            display: block;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .quiz-title {
+            font-size: 28px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .quiz-stats {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: var(--light-bg);
+            padding: 15px 25px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Timer */
+        .timer {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%);
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .timer.warning {
+            background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+            color: var(--danger-color);
+        }
+
+        /* Question Container */
+        .question-container {
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            font-size: 14px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* Options */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, #f0f4ff 0%, #f5f0ff 100%);
+        }
+
+        .option input[type="radio"] {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .option.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%);
+        }
+
+        .option.correct {
+            border-color: var(--success-color);
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .option.incorrect {
+            border-color: var(--danger-color);
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        }
+
+        /* Quiz Navigation */
+        .quiz-nav {
+            display: flex;
+            gap: 20px;
+            margin-top: 40px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .btn-prev, .btn-next, .btn-submit, .btn-back {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-prev, .btn-back {
+            background: var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .btn-prev:hover, .btn-back:hover {
+            background: var(--text-light);
+            color: white;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ============================================
+           RESULTS SECTION
+           ============================================ */
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .results-container.active {
+            display: block;
+            animation: slideIn 0.6s ease;
+        }
+
+        .result-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .result-details {
+            background: var(--light-bg);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+
+        .result-details p {
+            font-size: 18px;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-details span {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .performance-bar {
+            width: 100%;
+            height: 30px;
+            background: var(--border-color);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .performance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .btn-retake {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 20px;
+        }
+
+        .btn-retake:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* ============================================
+           PROGRESS INDICATOR
+           ============================================ */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 15px;
+            }
+
+            .home-section h1 {
+                font-size: 32px;
+            }
+
+            .home-section p {
+                font-size: 16px;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quiz-container {
+                padding: 25px;
+            }
+
+            .quiz-stats {
+                flex-direction: column;
+                gap: 15px;
+                width: 100%;
+            }
+
+            .stat-box {
+                width: 100%;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .quiz-nav {
+                flex-direction: column;
+            }
+
+            .btn-prev, .btn-next, .btn-submit, .btn-back {
+                width: 100%;
+            }
+
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .result-details p {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .timer.warning {
+            animation: pulse 0.8s infinite;
+        }
+
+        /* ============================================
+           FOOTER
+           ============================================ */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        footer p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ============================================
+         HEADER & NAVIGATION
+         ============================================ -->
+    <header>
+        <div class="header-container">
+            <div class="logo">QuizMaster</div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="goHome()">Home</a></li>
+                    <li><a href="#" onclick="scrollToCategories()">Categories</a></li>
+                    <li><a href="#" onclick="alert('Contact: info@quizmaster.com')">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ============================================
+         MAIN CONTAINER
+         ============================================ -->
+    <div class="container">
+        <!-- HOME SECTION -->
+        <section id="homeSection" class="home-section">
+            <h1>🎓 Welcome to QuizMaster</h1>
+            <p>Test your knowledge with engaging MCQ quizzes on Programming, English Grammar, and Aptitude. Challenge yourself, track your score, and improve your skills!</p>
+            <button class="btn-start" onclick="scrollToCategories()" style="padding: 15px 50px; font-size: 18px; margin-top: 20px;">
+                Start Quiz Now →
+            </button>
+        </section>
+
+        <!-- CATEGORIES SECTION -->
+        <section id="categoriesSection" class="categories-section">
+            <h2 style="text-align: center; color: white; font-size: 32px; margin-bottom: 40px;">Choose Your Quiz Category</h2>
+            
+            <div class="categories-grid">
+                <!-- Programming Category -->
+                <div class="category-card" onclick="startQuiz('programming')">
+                    <span class="category-icon">💻</span>
+                    <h3>Programming</h3>
+                    <p>Test your programming knowledge with questions on algorithms, data structures, and coding concepts</p>
+                    <button class="btn-start">Start Quiz</button>
+                </div>
+
+                <!-- English Grammar Category -->
+                <div class="category-card" onclick="startQuiz('english')">
+                    <span class="category-icon">📚</span>
+                    <h3>English Grammar</h3>
+                    <p>Challenge yourself with English grammar, vocabulary, and language rules</p>
+                    <button class="btn-start">Start Quiz</button>
+                </div>
+
+                <!-- Aptitude Category -->
+                <div class="category-card" onclick="startQuiz('aptitude')">
+                    <span class="category-icon">🧮</span>
+                    <h3>Aptitude</h3>
+                    <p>Solve aptitude questions on logical reasoning, mathematics, and problem-solving</p>
+                    <button class="btn-start">Start Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ CONTAINER -->
+        <div id="quizContainer" class="quiz-container">
+            <div class="quiz-header">
+                <h2 class="quiz-title" id="quizTitle">Programming Quiz</h2>
+                <div class="quiz-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Question</div>
+                        <div class="stat-value"><span id="currentQuestion">1</span> / <span id="totalQuestions">10</span></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Score</div>
+                        <div class="stat-value" id="scoreDisplay">0</div>
+                    </div>
+                    <div class="timer" id="timer">30s</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Question Container -->
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">Question 1 of 10</div>
+                <div class="question-text" id="questionText">Question will appear here</div>
+                <div class="options-container" id="optionsContainer">
+                    <!-- Options will be dynamically generated -->
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="quiz-nav">
+                <button class="btn-prev" onclick="previousQuestion()" id="btnPrev">← Previous</button>
+                <button class="btn-next" onclick="nextQuestion()" id="btnNext">Next →</button>
+                <button class="btn-submit" onclick="submitQuiz()" id="btnSubmit" style="display: none;">Submit Quiz</button>
+                <button class="btn-back" onclick="goHome()">Back to Home</button>
+            </div>
+        </div>
+
+        <!-- RESULTS CONTAINER -->
+        <div id="resultsContainer" class="results-container">
+            <span class="result-icon" id="resultIcon">🎉</span>
+            <h2 class="result-title" id="resultTitle">Excellent Performance!</h2>
+            <div class="result-score" id="resultScore">0/10</div>
+            
+            <div class="result-details">
+                <p>
+                    <span>Correct Answers:</span>
+                    <span id="correctCount">0</span>
+                </p>
+                <p>
+                    <span>Incorrect Answers:</span>
+                    <span id="incorrectCount">0</span>
+                </p>
+                <p>
+                    <span>Accuracy:</span>
+                    <span id="accuracy">0%</span>
+                </p>
+                <p>
+                    <span>Time Taken:</span>
+                    <span id="timeTaken">0s</span>
+                </p>
+                <div class="performance-bar">
+                    <div class="performance-fill" id="performanceFill" style="width: 0%;">
+                        <span id="performancePercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-retake" onclick="goHome()">Try Another Category</button>
+            <button class="btn-retake" style="background: var(--border-color); color: var(--text-dark);" onclick="startQuiz(currentCategory)">Retake This Quiz</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 QuizMaster - Your Personal Learning Companion | Designed for learners, by learners</p>
+    </footer>
+
+    <!-- ============================================
+         JAVASCRIPT - Quiz Logic
+         ============================================ -->
+    <script>
+        // ============================================
+        // QUIZ DATA
+        // ============================================
+        
+        const quizData = {
+            programming: {
+                title: '💻 Programming Quiz',
+                questions: [
+                    {
+                        question: 'What does HTML stand for?',
+                        options: ['Hypertext Markup Language', 'High Tech Modern Language', 'Home Tool Markup Language', 'Hyperlinks and Text Markup Language'],
+                        correct: 0
+                    },
+                    {
+                        question: 'Which of the following is a programming language?',
+                        options: ['HTML', 'CSS', 'Python', 'XML'],
+                        correct: 2
+                    },
+                    {
+                        question: 'What is the time complexity of binary search?',
+                        options: ['O(n)', 'O(n²)', 'O(log n)', 'O(n log n)'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Which data structure uses LIFO principle?',
+                        options: ['Queue', 'Stack', 'Array', 'Tree'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What is the output of: console.log(2 + "2")?',
+                        options: ['4', '"22"', '22', 'Error'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Which of these is NOT a programming paradigm?',
+                        options: ['Object-Oriented', 'Functional', 'Procedural', 'Literal'],
+                        correct: 3
+                    },
+                    {
+                        question: 'What does API stand for?',
+                        options: ['Application Programming Interface', 'Advanced Programming Integration', 'Application Process Integration', 'Automated Programming Interface'],
+                        correct: 0
+                    },
+                    {
+                        question: 'Which sorting algorithm has the best average-case time complexity?',
+                        options: ['Bubble Sort', 'Quick Sort', 'Insertion Sort', 'Selection Sort'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What is the purpose of version control systems like Git?',
+                        options: ['Track changes in code', 'Compile code', 'Deploy applications', 'Test code'],
+                        correct: 0
+                    },
+                    {
+                        question: 'Which of the following is a NoSQL database?',
+                        options: ['MySQL', 'PostgreSQL', 'MongoDB', 'Oracle'],
+                        correct: 2
+                    }
+                ]
+            },
+            english: {
+                title: '📚 English Grammar Quiz',
+                questions: [
+                    {
+                        question: 'Choose the correct sentence:',
+                        options: ['She go to school every day', 'She goes to school every day', 'She going to school every day', 'She gone to school every day'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Which word is spelled correctly?',
+                        options: ['Occured', 'Occured', 'Occurred', 'Occured'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Choose the correct article: "___ apple a day keeps the doctor away"',
+                        options: ['A', 'An', 'The', 'Some'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What is the opposite of "ancient"?',
+                        options: ['Old', 'Modern', 'Past', 'Historical'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Which sentence has correct punctuation?',
+                        options: ['Hes going to the store', 'He\'s going to the store', 'Hes\' going to the store', 'He going to the store'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Choose the correct plural form: "Child"',
+                        options: ['Childs', 'Children', 'Childes', 'Childer'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Which word is a synonym for "happy"?',
+                        options: ['Sad', 'Joyful', 'Angry', 'Tired'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Choose the correct verb form: "She ___ to Paris last year"',
+                        options: ['Goes', 'Went', 'Going', 'Go'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What part of speech is the word "quickly"?',
+                        options: ['Noun', 'Verb', 'Adverb', 'Adjective'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Choose the sentence with correct subject-verb agreement:',
+                        options: ['The team are winning', 'The team is winning', 'The team are win', 'The team am winning'],
+                        correct: 1
+                    }
+                ]
+            },
+            aptitude: {
+                title: '🧮 Aptitude Quiz',
+                questions: [
+                    {
+                        question: 'If a train travels at 60 km/h for 2 hours, what distance does it cover?',
+                        options: ['60 km', '90 km', '120 km', '180 km'],
+                        correct: 2
+                    },
+                    {
+                        question: 'What is 15% of 200?',
+                        options: ['15', '30', 'What is the missing number: 2, 4, 8, __, 32', '45'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What is the missing number: 2, 4, 8, __, 32',
+                        options: ['12', '16', '18', '24'],
+                        correct: 1
+                    },
+                    {
+                        question: 'If 5 workers can complete a job in 10 days, how many days will it take 10 workers?',
+                        options: ['5 days', '15 days', 'Cannot be determined', '20 days'],
+                        correct: 0
+                    },
+                    {
+                        question: 'What is the next number in the series: 1, 1, 2, 3, 5, 8, 13, __',
+                        options: ['18', '20', '21', '25'],
+                        correct: 2
+                    },
+                    {
+                        question: 'If x + 5 = 12, what is x?',
+                        options: ['5', '7', '17', '12'],
+                        correct: 1
+                    },
+                    {
+                        question: 'What is the average of 10, 20, 30, 40?',
+                        options: ['25', '30', '35', '40'],
+                        correct: 1
+                    },
+                    {
+                        question: 'If a car costs $20,000 and depreciates by 10% per year, what is its value after 1 year?',
+                        options: ['$18,000', '$18,500', '$19,000', '$19,500'],
+                        correct: 0
+                    },
+                    {
+                        question: 'What is the ratio 45:15 in simplest form?',
+                        options: ['3:1', '2:1', '9:3', '5:2'],
+                        correct: 0
+                    },
+                    {
+                        question: 'If a book costs $12 and you buy 5, how much change will you get from $100?',
+                        options: ['$40', '$30', '$60', '$50'],
+                        correct: 1
+                    }
+                ]
+            }
+        };
+
+        // ============================================
+        // STATE VARIABLES
+        // ============================================
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let timeLeft = 30;
+        let timerInterval = null;
+        let quizStartTime = 0;
+        let totalTimeSeconds = 0;
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        // Shuffle array randomly
+        function shuffleArray(arr) {
+            const newArr = [...arr];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        // Format time
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+        }
+
+        // ============================================
+        // QUIZ FUNCTIONS
+        // ============================================
+
+        // Start Quiz
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            timeLeft = 30;
+            quizStartTime = Date.now();
+
+            // Hide home and show quiz
+            document.getElementById('homeSection').style.display = 'none';
+            document.getElementById('categoriesSection').style.display = 'none';
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('quizContainer').classList.add('active');
+
+            // Update quiz title
+            document.getElementById('quizTitle').textContent = quizData[category].title;
+            document.getElementById('totalQuestions').textContent = quizData[category].questions.length;
+
+            // Load first question
+            loadQuestion();
+
+            // Start timer
+            startTimer();
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const questions = quizData[currentCategory].questions;
+            const question = questions[currentQuestionIndex];
+
+            // Update question number and text
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Shuffle and display options
+            const shuffledOptions = shuffleArray(question.options);
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            shuffledOptions.forEach((option, index) => {
+                const correctIndex = question.options.indexOf(option);
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <input type="radio" id="option${index}" name="answer" value="${correctIndex}">
+                    <label for="option${index}">${option}</label>
+                `;
+                optionDiv.onclick = () => selectOption(correctIndex, index);
+                optionsContainer.appendChild(optionDiv);
+
+                // Restore previously selected answer
+                if (userAnswers[currentQuestionIndex] !== undefined && userAnswers[currentQuestionIndex] === correctIndex) {
+                    document.getElementById(`option${index}`).checked = true;
+                    optionDiv.classList.add('selected');
+                }
+            });
+
+            // Update button states
+            document.getElementById('btnPrev').disabled = currentQuestionIndex === 0;
+            document.getElementById('btnNext').style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'block';
+            document.getElementById('btnSubmit').style.display = currentQuestionIndex === questions.length - 1 ? 'block' : 'none';
+
+            // Reset timer for new question
+            timeLeft = 30;
+        }
+
+        // Select Option
+        function selectOption(correctIndex, optionIndex) {
+            userAnswers[currentQuestionIndex] = correctIndex;
+            
+            // Update UI
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+        }
+
+        // Next Question
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData[currentCategory].questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Previous Question
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+                window.scrollTo(0, 0);
+            }
+        }
+
+        // Start Timer
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        // Update Timer Display
+        function updateTimerDisplay() {
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = formatTime(timeLeft);
+            
+            if (timeLeft <= 10) {
+                timerElement.classList.add('warning');
+            } else {
+                timerElement.classList.remove('warning');
+            }
+        }
+
+        // Submit Quiz
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            
+            // Calculate score
+            const questions = quizData[currentCategory].questions;
+            score = 0;
+
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+
+            // Calculate time taken
+            totalTimeSeconds = Math.floor((Date.now() - quizStartTime) / 1000);
+
+            // Show results
+            showResults();
+        }
+
+        // Show Results
+        function showResults() {
+            const questions = quizData[currentCategory].questions;
+            const totalQuestions = questions.length;
+            const correctAnswers = score;
+            const incorrectAnswers = totalQuestions - score;
+            const accuracy = Math.round((score / totalQuestions) * 100);
+
+            // Update results UI
+            document.getElementById('resultScore').textContent = `${score}/${totalQuestions}`;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            document.getElementById('timeTaken').textContent = formatTime(totalTimeSeconds);
+
+            // Update performance bar
+            const performanceFill = document.getElementById('performanceFill');
+            performanceFill.style.width = accuracy + '%';
+            document.getElementById('performancePercent').textContent = accuracy + '%';
+
+            // Update result icon and title based on accuracy
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+
+            if (accuracy >= 80) {
+                resultIcon.textContent = '🏆';
+                resultTitle.textContent = 'Excellent Performance!';
+            } else if (accuracy >= 60) {
+                resultIcon.textContent = '👍';
+                resultTitle.textContent = 'Good Job!';
+            } else if (accuracy >= 40) {
+                resultIcon.textContent = '😊';
+                resultTitle.textContent = 'Keep Practicing!';
+            } else {
+                resultIcon.textContent = '💪';
+                resultTitle.textContent = 'Try Again!';
+            }
+
+            // Hide quiz, show results
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('resultsContainer').classList.add('active');
+        }
+
+        // Go Home
+        function goHome() {
+            clearInterval(timerInterval);
+            document.getElementById('homeSection').style.display = 'block';
+            document.getElementById('categoriesSection').style.display = 'block';
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('resultsContainer').classList.remove('active');
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            window.scrollTo(0, 0);
+        }
+
+        // Scroll to Categories
+        function scrollToCategories() {
+            document.getElementById('categoriesSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================
+        // PAGE LOAD
+        // ============================================
+        window.addEventListener('load', () => {
+            document.getElementById('homeSection').style.display = 'block';
+            document.getElementById('categoriesSection').style.display = 'block';
+            document.getElementById('quizContainer').classList.remove('active');
+            document.getElementById('resultsContainer').classList.remove('active');
+        });
+    </script>
+</body>
+</html>
